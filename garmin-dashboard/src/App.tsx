@@ -184,7 +184,7 @@ export default function App() {
         {feed && tab === 'pass' && <Sessions feed={feed} onDetail={setDetail} />}
         {feed && tab === 'trend' && <Trends feed={feed} />}
         {feed && tab === 'mal' && <Goal feed={feed} />}
-        {feed && tab === 'rapporter' && <Reports messages={feed.messages} onOpen={openMessage} />}
+        {feed && tab === 'rapporter' && <Reports messages={feed.messages} onOpen={openMessage} accessKey={key} onRefresh={refresh} />}
       </main>
 
       <nav className="nav">
