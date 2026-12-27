@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   CLAUDE_PROJECT_URL,
   fetchActivity,
+  triggerCoachRun,
   type Activity,
   type Detail,
   type Feed,
@@ -367,13 +368,39 @@ export function PlanView({ plan }: { plan: PlanData }) {
 
 /* ───────────────────────── Rapporter ───────────────────────── */
 
-export function Reports({ messages, onOpen }: { messages: Message[]; onOpen: (m: Message) => void }) {
+export function Reports({ messages, onOpen, accessKey, onRefresh }: { messages: Message[]; onOpen: (m: Message) => void; accessKey: string; onRefresh: () => void }) {
   const [filter, setFilter] = useState<Kind | 'alla'>('alla');
+  const [running, setRunning] = useState<'morning' | 'evening' | 'passes' | null>(null);
+  const [runMessage, setRunMessage] = useState<string | null>(null);
   const kinds = useMemo(() => [...new Set(messages.map((m) => m.kind))], [messages]);
   const list = filter === 'alla' ? messages : messages.filter((m) => m.kind === filter);
+
+  const run = async (action: 'morning' | 'evening' | 'passes') => {
+    if (running) return;
+    setRunning(action);
+    setRunMessage(null);
+    try {
+      await triggerCoachRun(accessKey, action);
+      const label = action === 'morning' ? 'Morgonrapport' : action === 'evening' ? 'Kvällsrapport' : 'Passanalys';
+      setRunMessage(label + ' startad. Rapporten dyker upp här när körningen är klar.');
+      window.setTimeout(onRefresh, 12000);
+    } catch (e) {
+      setRunMessage(e instanceof Error ? e.message : 'Kunde inte starta körningen.');
+    } finally {
+      setRunning(null);
+    }
+  };
+
   return (
     <>
       <h1 className="page">Rapporter</h1>
+      <p className="note">Skapa rapporter direkt. Dubbletter av morgon- och kvällsrapporter stoppas automatiskt; passanalysen tar nya, ännu oanalyserade pass.</p>
+      <div className="filters">
+        <button disabled={running !== null} onClick={() => run('morning')}>{running === 'morning' ? 'Startar…' : 'Skapa morgonrapport'}</button>
+        <button disabled={running !== null} onClick={() => run('evening')}>{running === 'evening' ? 'Startar…' : 'Skapa kvällsrapport'}</button>
+        <button disabled={running !== null} onClick={() => run('passes')}>{running === 'passes' ? 'Startar…' : 'Analysera nya pass'}</button>
+      </div>
+      {runMessage && <p className="note" role="status">{runMessage}</p>}
       {kinds.length > 1 && (
         <div className="filters">
           {(['alla', ...kinds] as (Kind | 'alla')[]).map((k) => (
