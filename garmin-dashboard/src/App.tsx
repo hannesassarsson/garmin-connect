@@ -189,6 +189,7 @@ export default function App() {
               const m = feed.messages.find((x) => x.kind === 'vecka');
               if (m) openMessage(m);
             }}
+            onOpenReports={() => go('rapporter')}
           />
         )}
         {feed && tab === 'pass' && <Sessions feed={feed} onDetail={setDetail} />}
