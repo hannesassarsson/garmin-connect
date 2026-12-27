@@ -227,3 +227,16 @@ export async function fetchTrainingIcs(): Promise<string> {
 }
 
 export const CLAUDE_PROJECT_URL = 'https://claude.ai/project/01a12663-ca8a-7478-a25b-a22621487032';
+
+
+export type CoachRunAction = 'morning' | 'evening' | 'passes';
+
+export async function triggerCoachRun(token: string, action: CoachRunAction): Promise<void> {
+  const response = await fetch('/api/coach-run', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ token, action }),
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(result.error || `Kunde inte starta körningen (${response.status}).`);
+}
