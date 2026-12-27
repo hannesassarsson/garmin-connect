@@ -308,12 +308,23 @@ function SystemPanel({ accessKey }: { accessKey: string }) {
 
 /* ───────────────────────── Plan ───────────────────────── */
 
-export function PlanView({ plan }: { plan: PlanData }) {
+export function PlanView({ plan, weeklyPlan, onOpenWeeklyPlan }: { plan: PlanData; weeklyPlan: Message | null; onOpenWeeklyPlan: () => void }) {
   const [open, setOpen] = useState<string | null>(null);
   const todayT = startOfDay(new Date()).getTime();
   return (
     <>
       <h1 className="page">Plan · 14 dagar</h1>
+      {weeklyPlan && (
+        <button className="card weekly-plan-card" onClick={onOpenWeeklyPlan}>
+          <div className="meta">
+            <span className="chip k-vecka">Coachens veckoplan</span>
+            <time>{fmtWhen(new Date(weeklyPlan.created_at))}</time>
+          </div>
+          <h4>{weeklyPlan.title}</h4>
+          <p>Öppna veckans samlade träningsplan och rekommendationer.</p>
+        </button>
+      )}
+      <p className="note">Kalendern nedan visar pass som finns inlagda i träningskalendern. Coachens veckoplan öppnas separat ovan.</p>
       {plan.trainingError && <div className="alert">Träningskalendern gick inte att läsa: {plan.trainingError}</div>}
       <div className="stack">
         {plan.days.map((d) => {
