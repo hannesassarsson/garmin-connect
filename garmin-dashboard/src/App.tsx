@@ -26,6 +26,7 @@ const TABS: [Tab, string][] = [
   ['pass', 'Pass'],
   ['trend', 'Trend'],
   ['mal', 'Mål'],
+  ['rapporter', 'Rapporter'],
 ];
 
 export default function App() {
