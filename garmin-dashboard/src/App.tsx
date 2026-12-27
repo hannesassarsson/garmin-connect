@@ -180,7 +180,16 @@ export default function App() {
         {feed && tab === 'hud' && (
           <Hud feed={feed} plan={plan} accessKey={key} onOpen={openMessage} onReports={() => go('rapporter')} onPlan={() => go('plan')} />
         )}
-        {feed && tab === 'plan' && <PlanView plan={plan} />}
+        {feed && tab === 'plan' && (
+          <PlanView
+            plan={plan}
+            weeklyPlan={feed.messages.find((m) => m.kind === 'vecka') ?? null}
+            onOpenWeeklyPlan={() => {
+              const m = feed.messages.find((x) => x.kind === 'vecka');
+              if (m) openMessage(m);
+            }}
+          />
+        )}
         {feed && tab === 'pass' && <Sessions feed={feed} onDetail={setDetail} />}
         {feed && tab === 'trend' && <Trends feed={feed} />}
         {feed && tab === 'mal' && <Goal feed={feed} />}
