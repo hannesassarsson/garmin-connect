@@ -3,6 +3,7 @@ const SUPABASE_KEY = 'sb_publishable_96sOYIhhPFIIBxeGLgJRdg_TqvNUwiy';
 const REPO = 'hannesassarsson/garmin-bridge';
 
 const WORKFLOWS = {
+  sync: { file: 'garmin-sync.yml', inputs: { mode: 'daily' } },
   morning: { file: 'coach-morning-check.yml', inputs: { force: 'true' } },
   evening: { file: 'coach-evening-check.yml', inputs: { force: 'true' } },
   passes: { file: 'coach-analysis.yml', inputs: {} },
