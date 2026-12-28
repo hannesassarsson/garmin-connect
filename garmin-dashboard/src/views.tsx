@@ -379,20 +379,24 @@ export function PlanView({ plan, weeklyPlan, onOpenWeeklyPlan, onOpenReports }: 
 
 export function Reports({ messages, onOpen, accessKey, onRefresh }: { messages: Message[]; onOpen: (m: Message) => void; accessKey: string; onRefresh: () => void }) {
   const [filter, setFilter] = useState<Kind | 'alla'>('alla');
-  const [running, setRunning] = useState<'morning' | 'evening' | 'passes' | null>(null);
+  const [running, setRunning] = useState<'morning' | 'evening' | 'passes' | 'sync' | null>(null);
   const [runMessage, setRunMessage] = useState<string | null>(null);
   const kinds = useMemo(() => [...new Set(messages.map((m) => m.kind))], [messages]);
   const list = filter === 'alla' ? messages : messages.filter((m) => m.kind === filter);
 
-  const run = async (action: 'morning' | 'evening' | 'passes') => {
+  const run = async (action: 'morning' | 'evening' | 'passes' | 'sync') => {
     if (running) return;
     setRunning(action);
     setRunMessage(null);
     try {
       await triggerCoachRun(accessKey, action);
-      const label = action === 'morning' ? 'Morgonrapport' : action === 'evening' ? 'Kvällsrapport' : 'Passanalys';
-      setRunMessage(label + ' startad. Rapporten dyker upp här när körningen är klar.');
-      window.setTimeout(onRefresh, 12000);
+      const label = action === 'sync' ? 'Garmin-synk' : action === 'morning' ? 'Morgonrapport' : action === 'evening' ? 'Kvällsrapport' : 'Passanalys';
+      setRunMessage(action === 'sync' ? 'Garmin-synk startad. Nya pass analyseras automatiskt när synken är klar.' : label + ' startad. Rapporten dyker upp här när körningen är klar.');
+      if (action === 'sync') {
+        [12000, 30000, 60000, 120000].forEach((delay) => window.setTimeout(onRefresh, delay));
+      } else {
+        window.setTimeout(onRefresh, 12000);
+      }
     } catch (e) {
       setRunMessage(e instanceof Error ? e.message : 'Kunde inte starta körningen.');
     } finally {
@@ -403,8 +407,9 @@ export function Reports({ messages, onOpen, accessKey, onRefresh }: { messages: 
   return (
     <>
       <h1 className="page">Rapporter</h1>
-      <p className="note">Skapa rapporter direkt. Dubbletter av morgon- och kvällsrapporter stoppas automatiskt; passanalysen tar nya, ännu oanalyserade pass.</p>
+      <p className="note">Starta en Garmin-synk eller skapa rapporter manuellt. Efter en lyckad synk analyseras nya pass automatiskt. Dubbletter av morgon- och kvällsrapporter stoppas automatiskt.</p>
       <div className="filters">
+        <button disabled={running !== null} onClick={() => run('sync')}>{running === 'sync' ? 'Startar synk…' : 'Synka Garmin nu'}</button>
         <button disabled={running !== null} onClick={() => run('morning')}>{running === 'morning' ? 'Startar…' : 'Skapa morgonrapport'}</button>
         <button disabled={running !== null} onClick={() => run('evening')}>{running === 'evening' ? 'Startar…' : 'Skapa kvällsrapport'}</button>
         <button disabled={running !== null} onClick={() => run('passes')}>{running === 'passes' ? 'Startar…' : 'Analysera nya pass'}</button>
